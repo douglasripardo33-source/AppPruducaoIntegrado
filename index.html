@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Produção Integrado</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #121214;
+            color: #e1e1e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .app-card {
+            background-color: #202024;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            border: 1px solid #29292e;
+        }
+        h2 { margin-top: 0; color: #04d361; font-size: 18px; border-bottom: 1px solid #29292e; padding-bottom: 8px; }
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label { display: block; margin-bottom: 6px; color: #a8a8b3; font-size: 14px; }
+        input {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #121214;
+            border: 2px solid #29292e;
+            border-radius: 8px;
+            color: #fff;
+        }
+        input:focus { border-color: #04d361; outline: none; }
+        input[type="time"] { font-size: 24px; text-align: center; }
+        .resultado-box {
+            background-color: #121214;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #29292e;
+            margin-top: 10px;
+            text-align: center;
+        }
+        .resultado-label { font-size: 13px; color: #a8a8b3; display: block; }
+        .resultado-valor {
+            font-size: 28px;
+            font-weight: bold;
+            color: #04d361;
+            display: block;
+            margin-top: 4px;
+        }
+        .destaque { color: #ffcd1e; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- PROGRAMA 1: SUBTRATOR DE 24H -->
+    <div class="app-card">
+        <h2>1. Saldo de Horas</h2>
+        <div class="input-group">
+            <label>Digite as horas Boa:</label>
+            <input type="time" id="horarioInput" value="00:00" oninput="calcularSubtracao24h()">
+        </div>
+        <div class="resultado-box" style="border-color: #ffcd1e;">
+            <span class="resultado-label">Tempo restante para 24h</span>
+            <span id="horaResultado" class="resultado-valor destaque">05:44</span>
+        </div>
+    </div>
+
+    <!-- PROGRAMA 2: QUANTIDADE DE PARES POR HORA -->
+    <div class="app-card">
+        <h2>2. Produção por Hora da Numeração</h2>
+        <div class="input-group">
+            <label>Padrão:</label>
+            <input type="number" id="padraoInput" placeholder="Ex: 120" oninput="calcularParesPorHora()">
+        </div>
+        <div class="input-group">
+            <label>Número de Matrizes:</label>
+            <input type="number" id="matrizesInput" placeholder="Ex: 5" oninput="calcularParesPorHora()">
+        </div>
+        <div class="resultado-box">
+            <span class="resultado-label">Quantidade de pares por hora</span>
+            <span id="paresPorHoraResultado" class="resultado-valor">0.00</span>
+        </div>
+    </div>
+
+    <!-- PROGRAMA 3: QUANTIDADE DE HORAS DE 1 CAIXA -->
+    <div class="app-card">
+        <h2>3. Tempo por Caixa da Numeração</h2>
+        <div class="input-group">
+            <label>Número de Pares da Caixa:</label>
+            <input type="number" id="paresCaixaInput" placeholder="Ex: 60" oninput="calcularHorasCaixa()">
+        </div>
+        <div class="resultado-box">
+            <span class="resultado-label">Quantidade de horas de 1 caixa </span>
+            <span id="horasCaixaResultado" class="resultado-valor">00:00</span>
+        </div>
+    </div>
+
+    <!-- NOVO PROGRAMA 6: CAIXAS PARA FECHAR AS HORAS -->
+    <div class="app-card">
+        <h2>4. Fechamento de Metas (24h)</h2>
+        <div class="resultado-box" style="border-color: #ffcd1e;">
+            <span class="resultado-label">Caixas para fechar as horas restantes</span>
+            <span id="caixasFecharHorasResultado" class="resultado-valor destaque">0.0</span>
+        </div>
+    </div>
+
+    <!-- PROGRAMA 5: HORAS TOTAL DE CAIXAS -->
+    <div class="app-card">
+        <h2>5. Horas Total do Lote</h2>
+        <div class="input-group">
+            <label>Número de Caixas:</label>
+            <input type="number" id="numeroCaixasInput" placeholder="Ex: 10" oninput="calcularHorasTotal()">
+        </div>
+        <div class="resultado-box">
+            <span class="resultado-label">Horas Total </span>
+            <span id="horasTotalResultado" class="resultado-valor">00:00</span>
+        </div>
+    </div>
+
+    <!-- PROGRAMA 4: SALDO DE GIRO -->
+    <div class="app-card">
+        <h2>6. Saldo de Giro</h2>
+        <div class="input-group">
+            <label>Quantidade de Pares Total :</label>
+            <input type="number" id="paresTotalInput" placeholder="Ex: 500" oninput="calcularSaldoGiro()">
+        </div>
+        <div class="input-group">
+            <label>Número de Matrizes :</label>
+            <input type="number" id="matrizesGiroInput" placeholder="Ex: 4" oninput="calcularSaldoGiro()">
+        </div>
+        <div class="resultado-box">
+            <span class="resultado-label">Saldo de Giro </span>
+            <span id="saldoGiroResultado" class="resultado-valor">0</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Variáveis globais para conectar os blocos em tempo real
+let minutosRestantes24hGlobal = 344; // Padrão inicial baseado em 18:16
+let paresPorHoraGlobal = 0;
+let minutosPorCaixaGlobal = 0;
+
+// Lógica 1: Subtrator de 24h
+function calcularSubtracao24h() {
+    const input = document.getElementById("horarioInput").value;
+    if (!input) return;
+    const partes = input.split(":");
+    const minutosTotais = (parseInt(partes[0], 10) * 60) + parseInt(partes[1], 10);
+    
+    minutosRestantes24hGlobal = 1440 - minutosTotais;
+    
+    const horas = Math.floor(minutosRestantes24hGlobal / 60);
+    const minutos = minutosRestantes24hGlobal % 60;
+    document.getElementById("horaResultado").innerText = 
+        `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}`;
+        
+    // Recalcula o fechamento sempre que mudar o horário inicial
+    calcularCaixasParaFechar();
+}
+
+// Lógica 2: Quantidade de Pares por Hora
+function calcularParesPorHora() {
+    const padrao = parseFloat(document.getElementById("padraoInput").value) || 0;
+    const matrizes = parseFloat(document.getElementById("matrizesInput").value) || 0;
+    
+    const resultado = (padrao / 12) * matrizes;
+    paresPorHoraGlobal = resultado;
+    
+    document.getElementById("paresPorHoraResultado").innerText = resultado.toFixed(2);
+    
+    calcularHorasCaixa();
+}
+
+// Lógica 3: Quantidade de Horas de 1 Caixa (Formatado em h/min)
+function calcularHorasCaixa() {
+    const numeroPares = parseFloat(document.getElementById("paresCaixaInput").value) || 0;
+    
+    if (paresPorHoraGlobal === 0) {
+        minutosPorCaixaGlobal = 0;
+        document.getElementById("horasCaixaResultado").innerText = "00:00";
+        calcularHorasTotal();
+        calcularCaixasParaFechar();
+        return;
+    }
+    
+    const horasDecimais = numeroPares / paresPorHoraGlobal;
+    minutosPorCaixaGlobal = Math.round(horasDecimais * 60);
+    
+    const h = Math.floor(minutosPorCaixaGlobal / 60);
+    const m = minutosPorCaixaGlobal % 60;
+    
+    document.getElementById("horasCaixaResultado").innerText = 
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        
+    calcularHorasTotal();
+    calcularCaixasParaFechar();
+}
+
+// Lógica Nova: Quantidade de caixas para fechar as horas de saldo de 24h
+function calcularCaixasParaFechar() {
+    if (minutosPorCaixaGlobal === 0) {
+        document.getElementById("caixasFecharHorasResultado").innerText = "0.0";
+        return;
+    }
+    
+    // Divide os minutos do saldo de 24h pelos minutos que leva cada caixa
+    const caixasNecessarias = minutosRestantes24hGlobal / minutosPorCaixaGlobal;
+    
+    // Exibe o número com 1 casa decimal (Ex: 3.5 caixas)
+    document.getElementById("caixasFecharHorasResultado").innerText = caixasNecessarias.toFixed(1);
+}
+
+// Lógica 5: Horas Total
+function calcularHorasTotal() {
+    const numeroCaixas = parseFloat(document.getElementById("numeroCaixasInput").value) || 0;
+    const minutosTotaisLote = minutosPorCaixaGlobal * numeroCaixas;
+    
+    const h = Math.floor(minutosTotaisLote / 60);
+    const m = minutosTotaisLote % 60;
+    
+    document.getElementById("horasTotalResultado").innerText = 
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+// Lógica 6: Saldo de Giro
+function calcularSaldoGiro() {
+    const paresTotal = parseFloat(document.getElementById("paresTotalInput").value) || 0;
+    const matrizes = parseFloat(document.getElementById("matrizesGiroInput").value) || 0;
+    
+    if (matrizes === 0) {
+        document.getElementById("saldoGiroResultado").innerText = "0";
+        return;
+    }
+    
+    const resultado = Math.floor(paresTotal / matrizes);
+    document.getElementById("saldoGiroResultado").innerText = resultado;
+}
+
+// Inicialização automática
+calcularSubtracao24h();
+</script>
+
+</body>
+</html>
